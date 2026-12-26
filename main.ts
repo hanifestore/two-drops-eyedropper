@@ -31,6 +31,16 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
 if (/https?:\/\//.test(LINE)) {
   throw new Error("text must not contain a link");
 }
+// Reject invisible or sloppy formatting drift before anything is
+// written: control characters (including tabs), double spaces,
+// and non-breaking spaces would all survive the checks above yet
+// change how the note renders wherever it is pasted.
+if (/[\u0000-\u001f\u007f]/.test(LINE)) {
+  throw new Error("text contains a control character");
+}
+if (LINE.includes("  ") || LINE.includes("\u00a0")) {
+  throw new Error("text must use single regular spaces only");
+}
 
 // Guard the engine against a future edit drifting generic: the
 // pour time accuses, the headcount makes two drops absurd, the
